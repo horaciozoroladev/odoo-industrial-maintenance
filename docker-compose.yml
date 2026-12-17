@@ -1,0 +1,64 @@
+services:
+
+  db:
+    image: postgres:${POSTGRES_VERSION}
+    pull_policy: never
+
+    container_name: odoo-imm-db
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+
+    ports:
+      - "127.0.0.1:${POSTGRES_EXTERNAL_PORT}:5432"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  odoo:
+    image: odoo-imm:${ODOO_VERSION}
+
+    build:
+      context: .
+      dockerfile: Dockerfile
+      pull: false
+      args:
+        ODOO_VERSION: ${ODOO_VERSION}
+
+    container_name: odoo-imm-app
+    restart: unless-stopped
+
+    depends_on:
+      db:
+        condition: service_healthy
+
+    environment:
+      HOST: db
+      PORT: 5432
+      USER: ${POSTGRES_USER}
+      PASSWORD: ${POSTGRES_PASSWORD}
+
+    ports:
+      - "127.0.0.1:${ODOO_HTTP_PORT}:8069"
+
+    volumes:
+      - odoo_data:/var/lib/odoo
+      - ./addons:/mnt/extra-addons
+      - ./config/odoo.conf:/etc/odoo/odoo.conf:ro
+
+    command: ["odoo", "--dev=xml,reload"]
+
+volumes:
+  postgres_data:
+  odoo_data:

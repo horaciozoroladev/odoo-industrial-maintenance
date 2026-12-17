@@ -1,0 +1,23 @@
+[options]
+
+; Database management
+admin_passwd = imm_local_master_password
+list_db = True
+
+; Custom addons
+addons_path = /mnt/extra-addons
+
+; Persistent storage
+data_dir = /var/lib/odoo
+
+; HTTP server
+http_interface = 0.0.0.0
+http_port = 8069
+proxy_mode = False
+
+; Development
+workers = 0
+max_cron_threads = 1
+
+; Logging
+log_level = info

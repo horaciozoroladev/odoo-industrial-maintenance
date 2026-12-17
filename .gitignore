@@ -1,0 +1,33 @@
+# Environment and local secrets
+.env
+.env.*
+!.env.example
+config/odoo.conf
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Odoo
+*.log
+*.pid
+filestore/
+sessions/
+
+# Database backups
+*.dump
+*.backup
+backups/
+
+# IDE
+.vscode/
+.idea/
+
+# macOS
+.DS_Store
